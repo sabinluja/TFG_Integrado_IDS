@@ -1,0 +1,6 @@
+---
+- username: admin
+  attributes:
+  - key: omejdn
+    value: admin
+  password: "$2a$12$im6CyFCXVgpb7VWFn/.q4efXLAxUv31YdxKTw9pBch5k.lg77Lpe2"
