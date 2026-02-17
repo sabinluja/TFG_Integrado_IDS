@@ -24,6 +24,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - none
 
+
+## [1.3.0] - 2026-02-17
+
+### Added
+- MongoDB Persistence: Full integration for transaction logging in the Clearing House.
+- Enhanced API Querying: Added functionality to retrieve transaction history with support for pagination and sorting.
+- Swagger Documentation: Integrated interactive API documentation at the root level for real-time auditing.
+
+### Changed
+- config.json: Updated to include Clearing House configuration on both connectors.
+- docker-compose.yml: Updated to include Clearing House configuration on both connectors as well as the clearing house.
+- .env: Updated to include Clearing House configuration.
+
+---------------------------------------------------------------------------------------------------------------------------
+
+
 ## [1.2.0] - 2024-02-08
 
 ### Added

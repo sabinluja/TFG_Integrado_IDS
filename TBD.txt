@@ -1,0 +1,55 @@
+===========================================================================
+TBD: IMPLEMENTACIÓN DE "USAGE CONTROL" (SOBERANÍA DEL DATO)
+===========================================================================
+DONDE: Connectors
+
+DESCRIPCIÓN DE LA TAREA:
+Configurar una "Contract Rule" en el Connector A que imponga una restricción 
+técnica al Connector B. No basta con compartir el dato, hay que controlar 
+CÓMO se usa.
+
+ESCENARIO DE EJEMPLO (CASE STUDY):
+"El Hospital (A) comparte un dataset de radiografías con la Universidad (B).
+Por licencia, la Universidad solo tiene derecho a descargar/usar este dataset 
+exactamente 5 VECES. Al sexto intento, el conector debe bloquear el acceso."
+
+===========================================================================
+TBD: PERSONALIZACIÓN DE IDENTIDAD CORPORATIVA (METADATA)
+===========================================================================
+DONDE: Archivos `config.json` (Connector A y B)
+
+DESCRIPCIÓN DE LA TAREA:
+Eliminar los valores por defecto de "Sovity/Fraunhofer" en la configuración. 
+Asignar nombres, descripciones y URLs de "Curator" y "Maintainer" que 
+reflejen el caso de uso real del proyecto.
+
+ESCENARIO DE EJEMPLO (CASE STUDY):
+"Al consultar el Broker (catálogo), el Connector A no debe aparecer como 
+'Dataspace Connector', sino como 'NODO-HOSPITAL-MADRID-01'. 
+El Connector B debe aparecer como 'CENTRO-INVESTIGACION-BIOTECH'. 
+Esto valida la identidad en el ecosistema."
+
+===========================================================================
+TBD: INTEGRACIÓN DE BACKEND REAL (HTTP PROXY)
+===========================================================================
+DONDE: Connector A (Provider) -> Configuración del Artifact
+
+DESCRIPCIÓN DE LA TAREA:
+Configurar un Artifact que no contenga texto estático ("value"), sino que 
+actúe como una pasarela segura hacia una API externa o base de datos 
+existente ("accessUrl"). Demuestra que el Connector se integra con sistemas 
+legacy.
+
+ESCENARIO DE EJEMPLO (CASE STUDY):
+"El Hospital (A) no copia y pega los datos manualmente en el Connector. 
+Cuando la Universidad (B) pide el dato, el Connector A consulta en tiempo 
+real a la API interna del Hospital (simulada con jsonplaceholder.typicode.com)
+y entrega el dato fresco sin almacenarlo."
+
+
+===========================================================================
+===========================================================================
+
+Meterle una UI al Clearing House para poder ver los logs y las alertas.
+Mencionar tood el tema que es inmutable, que el current hash del anterior, es el mismo que el previous hash del siguiente, afirmando que no se ha cambiado.ç
+Los archivos binarios de MongoDB residen en un volumen persistente de Docker. He decidido no mapearlos directamente a la carpeta del proyecto para evitar problemas de corrupción de datos y mantener el código desacoplado del estado. Para la portabilidad, utilizo herramientas de exportación (mongodump) que generan un backup lógico de las transacciones.

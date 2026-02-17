@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # --- IDENTIDAD (DAPS) ---
+  # --- DAPS ---
   omejdn:
     image: nginx:1.25.3
     container_name: omejdn
@@ -46,7 +46,7 @@ services:
     networks:
       - local
 
-  # --- BASES DE DATOS ---
+  # --- DATABASES ---
   postgresa:
     image: postgres:13
     container_name: 'postgresa-container'
@@ -75,7 +75,7 @@ services:
     networks:
       - local
 
-  # --- CONECTORES ---
+  # --- CONENCTORS ---
   connectora:
     image: idstestbed/dataspace-connector:8.0.2
     container_name: connectora
@@ -104,6 +104,7 @@ services:
       - local
     depends_on:
       - postgresa
+      - clearing-house
 
   connectorb:
     image: idstestbed/dataspace-connector:8.0.2
@@ -134,8 +135,9 @@ services:
       - local
     depends_on:
       - postgresb
+      - clearing-house
 
-  # --- BROKER (Páginas Amarillas) ---
+  # --- BROKER ---
   broker-reverseproxy:
     image: idstestbed/mdb-reverseproxy:5.0.3
     container_name: broker-reverseproxy
@@ -176,11 +178,81 @@ services:
     networks:
       - local
 
-# --- VOLÚMENES Y REDES ---
+  # --- CLEARING HOUSE ---
+  mongo-ch:
+    image: mongo:4.4
+    container_name: mongo-ch
+    restart: unless-stopped
+    volumes:
+      - clearing-house-data:/data/db
+    networks:
+      - local
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongo localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  clearing-house:
+    build: ./ClearingHouse
+    container_name: clearing-house
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - CH_SERVER_HOST=${CH_SERVER_HOST}
+      - CH_SERVER_PORT=${CH_SERVER_PORT}
+      - CH_DEBUG=${CH_DEBUG}
+      - CH_ENVIRONMENT=${CH_ENVIRONMENT}
+      - CH_MONGO_URI=${CH_MONGO_URI}
+      - CH_MONGO_DB_NAME=${CH_MONGO_DB_NAME}
+      - CH_MONGO_CONNECT_TIMEOUT=${CH_MONGO_CONNECT_TIMEOUT}
+      - CH_MONGO_SERVER_SELECTION_TIMEOUT=${CH_MONGO_SERVER_SELECTION_TIMEOUT}
+      - CH_SECRET_KEY=${CH_SECRET_KEY}
+      - CH_ENABLE_AUTH=${CH_ENABLE_AUTH}
+      - CH_API_KEYS=${CH_API_KEYS}
+      - CH_CORS_ORIGINS=${CH_CORS_ORIGINS}
+      - CH_LOG_LEVEL=${CH_LOG_LEVEL}
+      - CH_LOG_FILE=${CH_LOG_FILE}
+      - CH_LOG_MAX_BYTES=${CH_LOG_MAX_BYTES}
+      - CH_LOG_BACKUP_COUNT=${CH_LOG_BACKUP_COUNT}
+      - CH_MAX_PAGE_SIZE=${CH_MAX_PAGE_SIZE}
+      - CH_DEFAULT_PAGE_SIZE=${CH_DEFAULT_PAGE_SIZE}
+      - CH_MAX_QUERY_DURATION=${CH_MAX_QUERY_DURATION}
+      - CH_LOG_RETENTION_DAYS=${CH_LOG_RETENTION_DAYS}
+      - CH_CLEANUP_INTERVAL_HOURS=${CH_CLEANUP_INTERVAL_HOURS}
+      - CH_VALIDATE_IDS_MESSAGES=${CH_VALIDATE_IDS_MESSAGES}
+      - CH_REQUIRE_DAT_TOKEN=${CH_REQUIRE_DAT_TOKEN}
+      - CH_ENABLE_ALERTS=${CH_ENABLE_ALERTS}
+      - CH_ALERT_THRESHOLD_ERROR_RATE=${CH_ALERT_THRESHOLD_ERROR_RATE}
+      - CH_ALERT_THRESHOLD_RESPONSE_TIME=${CH_ALERT_THRESHOLD_RESPONSE_TIME}
+      - CH_ENABLE_CACHE=${CH_ENABLE_CACHE}
+      - CH_CACHE_TTL=${CH_CACHE_TTL}
+      - CH_RATE_LIMIT_ENABLED=${CH_RATE_LIMIT_ENABLED}
+      - CH_RATE_LIMIT_PER_MINUTE=${CH_RATE_LIMIT_PER_MINUTE}
+      - CH_DASHBOARD_ENABLED=${CH_DASHBOARD_ENABLED}
+      - CH_DASHBOARD_REFRESH_INTERVAL=${CH_DASHBOARD_REFRESH_INTERVAL}
+      - CH_ENABLE_METRICS=${CH_ENABLE_METRICS}
+      - CH_METRICS_UPDATE_INTERVAL=${CH_METRICS_UPDATE_INTERVAL}
+    depends_on:
+      mongo-ch:
+        condition: service_healthy
+    networks:
+      - local
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health', timeout=5)" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# --- VOLUMES AND NETWORKS ---
 volumes:
   broker-fuseki: {}
   connector-dataa: {}
   connector-datab: {}
+  clearing-house-data: {}
 
 networks:
   local:
