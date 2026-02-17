@@ -24,7 +24,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - none
 
-## [1.3.0] - 2026-02-17
+
+## [1.3.1-TFG] - 2026-02-17
+
+### Changed
+- Project Structure: Relocated documentation, licenses, and community files to the `/legal` folder to improve repository maintainability and clarity.
+
+
+## [1.3.0-TFG] - 2026-02-17
 
 ### Added
 - MongoDB Persistence: Full integration for transaction logging in the Clearing House.
